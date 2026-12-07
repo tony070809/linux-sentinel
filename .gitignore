@@ -1,2 +1,5 @@
 __pycache__/
 *.py[cod]
+
+suid_scanner
+*.o
