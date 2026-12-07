@@ -8,11 +8,14 @@ import argparse
 
 def check_permissions(path):
     try:
-        file_stat = os.stat(path)
+        file_stat = os.lstat(path)
         permissions = stat.S_IMODE(file_stat.st_mode)
 
         if permissions & stat.S_IWOTH:
-            print(f"[WARNING] World-writable: {path}")
+            if stat.S_ISDIR(file_stat.st_mode):
+                print(f"[WARNING] World-writable directory: {path}")
+            elif stat.S_ISREG(file_stat.st_mode):
+                print(f"[WARNING] World-writable file: {path}")
 
     except PermissionError:
         print(f"[SKIPPED] Permission denied: {path}")
@@ -22,7 +25,9 @@ def check_permissions(path):
 
 
 def audit_directory(directory):
-    for root, dirs, files in os.walk(directory):
+    check_permissions(directory)
+
+    for root, dirs, files in os.walk(directory, followlinks=False):
         for name in dirs + files:
             path = os.path.join(root, name)
             check_permissions(path)
@@ -44,4 +49,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
